@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONDES — Mode classe (écran professeur)</title>
+<style>
+  :root{--bg:#0f1020;--bg2:#17182e;--card:#1e2040;--line:#2e3160;--txt:#f3f2f8;--muted:#a9a8c4;--accent:#ff5a5f;--accent2:#ffb400;--ok:#3ccf91;--blue:#5b8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:16px 20px}
+  .ribbon{background:var(--accent2);color:#1a1400;text-align:center;font-size:13px;font-weight:600;padding:5px}
+  h1{margin:0;font-size:24px;letter-spacing:4px}
+  .muted{color:var(--muted)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select{background:#12132a;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;width:100%}
+  button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+  button.sec{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  button.blue{background:var(--blue)}
+  button.on{background:var(--accent2);color:#1a1400}
+  button:disabled{opacity:.4;cursor:default}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .top{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  .code{font-size:64px;font-weight:900;letter-spacing:10px;color:var(--accent2);line-height:1}
+  .url{font-size:14px;word-break:break-all}
+  .qr{background:#fff;border-radius:12px;padding:8px;width:200px;height:200px;margin-top:10px}
+  .qr img{width:184px;height:184px;display:block}
+  .price{font-size:96px;font-weight:900;line-height:1}
+  .price.up{color:#ff8a8d}.price.down{color:#7ff0bd}
+  .gauge{background:#12132a;border-radius:999px;height:22px;overflow:hidden;margin:10px 0 4px}
+  .gauge span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent2),var(--accent));transition:width .4s}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .badge{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+  .b-last{background:#4a3a00;color:#ffd666}.b-hot{background:#5a1a22;color:#ffb3b6}.b-open{background:#123f31;color:#8ff0c6}.b-closed{background:#3a3a4a;color:#ccc}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .kpi{background:#12132a;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .kpi small{display:block;color:var(--muted);font-size:12px}.kpi b{font-size:24px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  tr.max td{color:#ff8a8d;font-weight:700} tr.min td{color:#7ff0bd;font-weight:700}
+  .feed{max-height:420px;overflow:auto}
+  svg.chart{width:100%;height:200px;background:#12132a;border-radius:12px}
+  svg.chart path{fill:none;stroke:var(--accent2);stroke-width:3}
+  svg.chart circle{fill:var(--accent2)}
+  svg.chart text{fill:var(--muted);font-size:12px}
+  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+  @media(max-width:900px){.top,.cols{grid-template-columns:1fr}.price{font-size:64px}}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="ribbon">SITE FICTIF à usage pédagogique — mode classe (écran du professeur, à projeter)</div>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div><h1>ONDES · MODE CLASSE</h1><div class="muted">Vente en direct : toute la classe achète dans la même salle.</div></div>
+    <div class="row"><a href="index.html" class="muted">← Billetterie individuelle</a></div>
+  </div>
+
+  <!-- CRÉATION -->
+  <section id="setup" class="box">
+    <h2 style="margin-top:0">Créer une vente en direct</h2>
+    <div class="grid2">
+      <div><label>Artiste</label><input id="sArtist" value="Nova Lune"></div>
+      <div><label>Capacité de la salle (places)</label><input id="sCap" type="number" value="40" min="5" max="500"></div>
+      <div><label>Prix de base (€)</label><input id="sBase" type="number" value="45"></div>
+      <div><label>Prix plancher (€)</label><input id="sFloor" type="number" value="25"></div>
+      <div><label>Prix plafond (€)</label><input id="sCeil" type="number" value="89"></div>
+      <div><label>Places max. par élève</label><select id="sMax"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    </div>
+    <p class="muted" style="font-size:13px">Conseil : prévoir une capacité inférieure au nombre total de places demandées (ex. 17 élèves × 2 places = 34 demandes pour 24 places) pour créer de la rareté.</p>
+    <div class="row"><button id="create">Créer la salle</button>
+      <span class="muted">ou reprendre une salle :</span>
+      <input id="resumeCode" placeholder="CODE" style="width:120px;text-transform:uppercase"><button class="sec" id="resume">Reprendre</button></div>
+    <p id="setupErr" class="muted"></p>
+  </section>
+
+  <!-- PILOTAGE -->
+  <section id="room" class="hidden">
+    <div class="top">
+      <div class="box">
+        <div class="muted">Code de la salle</div>
+        <div class="code" id="code"></div>
+        <div class="muted" style="margin-top:8px">Les élèves vont sur :</div>
+        <div class="url" id="url"></div>
+        <div class="qr"><img id="qr" alt="QR code"></div>
+        <div class="muted" style="margin-top:10px"><b id="nPlayers">0</b> élève(s) connecté(s)</div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between">
+          <div><div class="muted" id="concert"></div><div class="row" id="badges" style="margin-top:6px"></div></div>
+          <div class="row"><button id="toggle" class="blue">Ouvrir la vente</button></div>
+        </div>
+        <div class="row" style="align-items:flex-end;gap:24px;margin-top:10px">
+          <div><div class="muted">Prix actuel de la place</div><div class="price" id="price">—</div></div>
+          <div style="flex:1;min-width:240px">
+            <div class="gauge"><span id="gauge" style="width:0"></span></div>
+            <div class="row" style="justify-content:space-between"><span>Remplissage : <b id="fill">0 %</b></span><span><b id="left"></b> places restantes</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="muted" style="margin-bottom:6px">Faire avancer le temps : <b id="jtxt"></b></div>
+          <div class="row" id="jbtns"></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Places vendues</small><b id="kSold">0</b></div>
+          <div class="kpi"><small>Chiffre d'affaires</small><b id="kCA">0 €</b></div>
+          <div class="kpi"><small>Prix moyen payé</small><b id="kAvg">—</b></div>
+          <div class="kpi"><small>Prix le plus bas</small><b id="kMin">—</b></div>
+          <div class="kpi"><small>Prix le plus haut</small><b id="kMax">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="box">
+        <h3 style="margin-top:0">Évolution du prix place après place</h3>
+        <svg class="chart" id="chart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
+        <h3>Achats en direct</h3>
+        <div class="feed"><table><thead><tr><th>Élève</th><th>Places</th><th>Prix payé</th><th>Moment</th></tr></thead><tbody id="feed"></tbody></table></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Bilan de la vente</h3><button class="sec" id="showBilan">Afficher le bilan</button></div>
+        <div id="bilan" class="hidden">
+          <p class="muted" style="font-size:13px">Classement par prix moyen payé à la place. En rouge : celui qui a payé le plus cher, en vert : le moins cher.</p>
+          <table><thead><tr><th>Élève</th><th>Budget max.</th><th>Places</th><th>Prix moyen</th></tr></thead><tbody id="bilanBody"></tbody></table>
+          <h4>N'ont pas pu acheter</h4>
+          <div id="noBuy" class="muted"></div>
+        </div>
+        <hr style="border-color:var(--line);margin:18px 0">
+        <div class="row"><button class="sec" id="reset">Nouvelle vente (garder les élèves)</button></div>
+        <p class="muted" style="font-size:12px">Remet la salle à zéro (J-60, vente fermée) sans faire reconnecter les élèves.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { db, ref, onValue, set, update, get, priceOf, isLastMinute, esc, eur, newCode } from "./classe-core.js";
+
+const $ = id => document.getElementById(id);
+const J_STEPS = [60, 30, 14, 10, 7, 5, 3, 1];
+let CODE = null, cfg = null, state = null, purchases = [], players = {}, lastPrice = null;
+
+function studentUrl(code){ return new URL("classe.html?code=" + code, location.href).href; }
+
+async function createRoom(){
+  const c = {
+    artist: $("sArtist").value.trim() || "Nova Lune",
+    cap: Math.max(5, parseInt($("sCap").value, 10) || 40),
+    base: parseInt($("sBase").value, 10) || 45,
+    floor: parseInt($("sFloor").value, 10) || 25,
+    ceil: parseInt($("sCeil").value, 10) || 89,
+    maxPer: parseInt($("sMax").value, 10) || 2
+  };
+  let code = newCode();
+  for (let i = 0; i < 5; i++) { const s = await get(ref(db, "rooms/" + code + "/config")); if (!s.exists()) break; code = newCode(); }
+  await set(ref(db, "rooms/" + code), { config: c, state: { open: false, j: 60, sold: 0 }, createdAt: Date.now() });
+  enter(code);
+}
+
+async function enter(code){
+  const s = await get(ref(db, "rooms/" + code + "/config"));
+  if (!s.exists()) { $("setupErr").textContent = "Aucune salle avec le code " + code + "."; return; }
+  CODE = code;
+  try { localStorage.setItem("ondes_prof_code", code); } catch(e) {}
+  history.replaceState(null, "", "?code=" + code);
+  $("setup").classList.add("hidden"); $("room").classList.remove("hidden");
+  $("code").textContent = code;
+  const u = studentUrl(code);
+  $("url").textContent = u;
+  $("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=184x184&data=" + encodeURIComponent(u);
+  $("jbtns").innerHTML = J_STEPS.map(j => `<button class="sec" data-j="${j}">J-${j}</button>`).join("");
+  $("jbtns").querySelectorAll("button").forEach(b => b.onclick = () => update(ref(db, "rooms/" + CODE + "/state"), { j: parseInt(b.dataset.j, 10) }));
+  onValue(ref(db, "rooms/" + code + "/config"), s => { cfg = s.val(); render(); });
+  onValue(ref(db, "rooms/" + code + "/state"), s => { state = s.val(); render(); });
+  onValue(ref(db, "rooms/" + code + "/purchases"), s => {
+    purchases = []; s.forEach(ch => { purchases.push(ch.val()); });
+    purchases.sort((a, b) => (a.soldAfter || 0) - (b.soldAfter || 0)); render();
+  });
+  onValue(ref(db, "rooms/" + code + "/players"), s => { players = s.val() || {}; render(); });
+}
+
+function render(){
+  if (!cfg || !state) return;
+  const sold = state.sold || 0, full = sold >= cfg.cap, p = full ? null : priceOf(cfg, sold, state.j);
+  $("concert").textContent = cfg.artist + " — salle de " + cfg.cap + " places — " + cfg.maxPer + " place(s) max. par élève";
+  const pe = $("price");
+  pe.textContent = full ? "COMPLET" : eur(p);
+  pe.className = "price" + (lastPrice !== null && p !== null && p !== lastPrice ? (p > lastPrice ? " up" : " down") : "");
+  if (p !== null) lastPrice = p;
+  $("gauge").style.width = Math.round(sold / cfg.cap * 100) + "%";
+  $("fill").textContent = Math.round(sold / cfg.cap * 100) + " %";
+  $("left").textContent = cfg.cap - sold;
+  $("jtxt").textContent = state.j === 0 ? "le concert a lieu ce soir" : "concert dans " + state.j + " jour" + (state.j > 1 ? "s" : "");
+  $("jbtns").querySelectorAll("button").forEach(b => b.classList.toggle("on", parseInt(b.dataset.j, 10) === state.j));
+  const t = $("toggle"); t.textContent = state.open ? "Fermer la vente" : "Ouvrir la vente"; t.className = state.open ? "" : "blue";
+  const bd = [state.open ? '<span class="badge b-open">Vente ouverte</span>' : '<span class="badge b-closed">Vente fermée</span>'];
+  if (isLastMinute(cfg, sold, state.j)) bd.push('<span class="badge b-last">Dernière minute</span>');
+  if (sold / cfg.cap >= 0.85 && !full) bd.push('<span class="badge b-hot">Forte demande</span>');
+  $("badges").innerHTML = bd.join("");
+  $("nPlayers").textContent = Object.keys(players).length;
+
+  // statistiques
+  const all = []; purchases.forEach(x => (x.prices || []).forEach(v => all.push(v)));
+  const ca = all.reduce((a, b) => a + b, 0);
+  $("kSold").textContent = all.length; $("kCA").textContent = eur(ca);
+  $("kAvg").textContent = all.length ? (ca / all.length).toFixed(2).replace(".", ",") + " €" : "—";
+  $("kMin").textContent = all.length ? eur(Math.min(...all)) : "—";
+  $("kMax").textContent = all.length ? eur(Math.max(...all)) : "—";
+
+  // fil des achats (le plus récent en haut)
+  $("feed").innerHTML = purchases.slice().reverse().map(x =>
+    `<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${x.prices.length > 1 && x.prices[0] !== x.prices[x.prices.length-1] ? x.prices.map(eur).join(" + ") : eur(x.prices[0]) + (x.qty > 1 ? " × " + x.qty : "")} = <b>${eur(x.total)}</b></td><td>J-${x.j}</td></tr>`).join("")
+    || '<tr><td colspan="4" class="muted">Aucun achat pour le moment.</td></tr>';
+
+  drawChart(all);
+  renderBilan();
+}
+
+function drawChart(all){
+  const svg = $("chart"), W = 600, H = 200, P = 28;
+  if (!all.length) { svg.innerHTML = '<text x="20" y="100">Le graphique se construit à chaque place vendue.</text>'; return; }
+  const n = Math.max(all.length, cfg.cap > 0 ? Math.min(cfg.cap, all.length + 5) : all.length);
+  const mn = Math.min(...all) - 3, mx = Math.max(...all) + 3;
+  const X = i => P + (i / Math.max(1, n - 1)) * (W - 2 * P), Y = v => H - P - ((v - mn) / (mx - mn)) * (H - 2 * P);
+  let d = all.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
+  svg.innerHTML = `<path d="${d}"/>` + all.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3"/>`).join("") +
+    `<text x="4" y="${Y(Math.max(...all)) + 4}">${Math.max(...all)} €</text><text x="4" y="${Y(Math.min(...all)) + 4}">${Math.min(...all)} €</text>` +
+    `<text x="${W - 150}" y="${H - 6}">place n° 1 → ${all.length}</text>`;
+}
+
+function renderBilan(){
+  const rows = Object.entries(players).map(([id, p]) => ({ name: p.name, budget: p.budget, bought: p.bought || 0, spent: p.spent || 0 }));
+  const buyers = rows.filter(r => r.bought > 0).map(r => ({ ...r, avg: r.spent / r.bought })).sort((a, b) => b.avg - a.avg);
+  const mx = buyers.length ? buyers[0].avg : null, mn = buyers.length ? buyers[buyers.length - 1].avg : null;
+  $("bilanBody").innerHTML = buyers.map(r => `<tr class="${r.avg === mx && mx !== mn ? "max" : r.avg === mn && mx !== mn ? "min" : ""}"><td>${esc(r.name)}</td><td>${eur(r.budget)}</td><td>${r.bought}</td><td>${r.avg.toFixed(2).replace(".", ",")} €</td></tr>`).join("")
+    || '<tr><td colspan="4" class="muted">Aucun achat.</td></tr>';
+  const nb = rows.filter(r => r.bought === 0);
+  $("noBuy").innerHTML = nb.length ? nb.map(r => esc(r.name) + " (budget " + eur(r.budget) + ")").join(" · ") : "Tout le monde a acheté au moins une place.";
+}
+
+$("create").onclick = () => createRoom().catch(e => { $("setupErr").textContent = "Erreur : " + e.message; });
+$("resume").onclick = () => enter($("resumeCode").value.trim().toUpperCase()).catch(e => { $("setupErr").textContent = "Erreur : " + e.message; });
+$("toggle").onclick = () => update(ref(db, "rooms/" + CODE + "/state"), { open: !state.open });
+$("showBilan").onclick = () => { const b = $("bilan"); b.classList.toggle("hidden"); $("showBilan").textContent = b.classList.contains("hidden") ? "Afficher le bilan" : "Masquer le bilan"; };
+$("reset").onclick = async () => {
+  const upd = { state: { open: false, j: 60, sold: 0 }, purchases: null };
+  Object.keys(players).forEach(id => { upd["players/" + id + "/bought"] = 0; upd["players/" + id + "/spent"] = 0; });
+  await update(ref(db, "rooms/" + CODE), upd); lastPrice = null;
+};
+
+const qp = new URLSearchParams(location.search).get("code");
+let saved = null; try { saved = localStorage.getItem("ondes_prof_code"); } catch(e) {}
+if (qp) enter(qp.toUpperCase());
+else if (saved) $("resumeCode").value = saved;
+</script>
+</body>
+</html>

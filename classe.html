@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONDES — Vente en direct</title>
+<style>
+  :root{--bg:#0f1020;--card:#1e2040;--line:#2e3160;--txt:#f3f2f8;--muted:#a9a8c4;--accent:#ff5a5f;--accent2:#ffb400;--ok:#3ccf91}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .ribbon{background:var(--accent2);color:#1a1400;text-align:center;font-size:12px;font-weight:600;padding:5px}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  h1{margin:0 0 4px;font-size:22px;letter-spacing:4px}
+  .muted{color:var(--muted)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select{background:#12132a;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px;width:100%}
+  button{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;cursor:pointer;width:100%}
+  button:disabled{opacity:.4;cursor:default}
+  .price{font-size:64px;font-weight:900;line-height:1;transition:color .3s}
+  .price.up{color:#ff8a8d}.price.down{color:#7ff0bd}
+  .gauge{background:#12132a;border-radius:999px;height:16px;overflow:hidden;margin:10px 0 4px}
+  .gauge span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent2),var(--accent));transition:width .4s}
+  .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin:6px 6px 0 0}
+  .b-last{background:#4a3a00;color:#ffd666}.b-hot{background:#5a1a22;color:#ffb3b6}.b-closed{background:#3a3a4a;color:#ccc}.b-open{background:#123f31;color:#8ff0c6}
+  .budget{background:#12132a;border:1px dashed var(--accent2);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .budget b{color:var(--accent2);font-size:22px}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:600}
+  .msg.ok{background:#123f31;color:#8ff0c6}.msg.ko{background:#4a1d22;color:#ffb3b6}
+  ul.feed{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto}
+  ul.feed li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="ribbon">SITE FICTIF à usage pédagogique — aucune vente réelle</div>
+<div class="wrap">
+  <h1>ONDES</h1>
+  <div class="muted">Vente en direct avec toute la classe</div>
+
+  <section id="join" class="box">
+    <label>Code de la salle</label><input id="jCode" maxlength="4" style="text-transform:uppercase;letter-spacing:6px;font-weight:800" placeholder="ABCD">
+    <label>Ton prénom</label><input id="jName" maxlength="20" placeholder="Prénom">
+    <div style="margin-top:14px"><button id="jGo">Entrer dans la salle</button></div>
+    <p id="jErr" class="muted"></p>
+  </section>
+
+  <section id="live" class="hidden">
+    <div class="box">
+      <div class="row"><div><b id="who"></b> <span class="muted" id="concert"></span></div></div>
+      <div id="badges"></div>
+      <div class="budget">Ton budget maximum par place : <b id="budget"></b><br><span class="muted" style="font-size:13px">Au-dessus de ce prix, tu n'achètes pas.</span></div>
+    </div>
+
+    <div class="box">
+      <div class="muted">Prix actuel de la place</div>
+      <div class="price" id="price">—</div>
+      <div class="gauge"><span id="gauge" style="width:0"></span></div>
+      <div class="row"><span>Remplissage <b id="fill">0 %</b></span><span><b id="left"></b> places restantes</span></div>
+      <div class="muted" style="margin-top:6px" id="jtxt"></div>
+    </div>
+
+    <div class="box">
+      <div class="row" style="gap:12px">
+        <div style="flex:1"><label style="margin-top:0">Nombre de places</label><select id="qty"></select></div>
+        <div style="flex:1.4;align-self:flex-end"><button id="buy">Acheter</button></div>
+      </div>
+      <div class="muted" style="margin-top:8px;font-size:14px" id="mine"></div>
+      <div id="msg"></div>
+    </div>
+
+    <div class="box">
+      <b>Achats de la classe</b>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { db, ref, onValue, set, update, push, runTransaction, get, priceOf, isLastMinute, BUDGETS, esc, eur } from "./classe-core.js";
+
+const $ = id => document.getElementById(id);
+let CODE = null, PID = null, ME = null, cfg = null, state = null, lastPrice = null, busy = false;
+
+function store(k, v){ try { v === undefined ? null : localStorage.setItem(k, v); return localStorage.getItem(k); } catch(e) { return null; } }
+
+const qp = new URLSearchParams(location.search).get("code");
+if (qp) $("jCode").value = qp.toUpperCase();
+const savedName = store("ondes_name"); if (savedName) $("jName").value = savedName;
+
+$("jGo").onclick = async () => {
+  const code = $("jCode").value.trim().toUpperCase(), name = $("jName").value.trim();
+  if (code.length !== 4) { $("jErr").textContent = "Le code fait 4 caractères (il est affiché au tableau)."; return; }
+  if (!name) { $("jErr").textContent = "Indique ton prénom."; return; }
+  $("jGo").disabled = true; $("jErr").textContent = "Connexion…";
+  try {
+    const s = await get(ref(db, "rooms/" + code + "/config"));
+    if (!s.exists()) { $("jErr").textContent = "Aucune salle avec ce code. Vérifie au tableau."; $("jGo").disabled = false; return; }
+    CODE = code; store("ondes_name", name);
+    const KEY = "ondes_pid_" + code + "_" + name.toLowerCase();
+    PID = store(KEY);
+    let existing = PID ? (await get(ref(db, "rooms/" + code + "/players/" + PID))).val() : null;
+    if (!existing) {
+      PID = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      store(KEY, PID);
+      existing = { name, budget: BUDGETS[Math.floor(Math.random() * BUDGETS.length)], bought: 0, spent: 0 };
+      await set(ref(db, "rooms/" + code + "/players/" + PID), existing);
+    }
+    start();
+  } catch(e) { $("jErr").textContent = "Erreur de connexion : " + e.message; $("jGo").disabled = false; }
+};
+
+function start(){
+  $("join").classList.add("hidden"); $("live").classList.remove("hidden");
+  onValue(ref(db, "rooms/" + CODE + "/config"), s => { cfg = s.val(); render(); });
+  onValue(ref(db, "rooms/" + CODE + "/state"), s => { state = s.val(); render(); });
+  onValue(ref(db, "rooms/" + CODE + "/players/" + PID), s => { ME = s.val(); render(); });
+  onValue(ref(db, "rooms/" + CODE + "/purchases"), s => {
+    const list = []; s.forEach(ch => { list.push(ch.val()); });
+    list.sort((a, b) => (b.soldAfter || 0) - (a.soldAfter || 0));
+    $("feed").innerHTML = list.map(x => `<li><b>${esc(x.name)}</b> : ${x.qty} place${x.qty > 1 ? "s" : ""} pour ${eur(x.total)} <span class="muted">(J-${x.j})</span></li>`).join("")
+      || '<li class="muted">Personne n\'a encore acheté.</li>';
+  });
+}
+
+function render(){
+  if (!cfg || !state || !ME) return;
+  const sold = state.sold || 0, full = sold >= cfg.cap, p = full ? null : priceOf(cfg, sold, state.j);
+  $("who").textContent = ME.name; $("concert").textContent = "· " + cfg.artist;
+  $("budget").textContent = eur(ME.budget);
+  const pe = $("price");
+  pe.textContent = full ? "COMPLET" : eur(p);
+  pe.className = "price" + (lastPrice !== null && p !== null && p !== lastPrice ? (p > lastPrice ? " up" : " down") : "");
+  if (p !== null) lastPrice = p;
+  $("gauge").style.width = Math.round(sold / cfg.cap * 100) + "%";
+  $("fill").textContent = Math.round(sold / cfg.cap * 100) + " %";
+  $("left").textContent = cfg.cap - sold;
+  $("jtxt").textContent = "Concert dans " + state.j + " jour" + (state.j > 1 ? "s" : "");
+  const bd = [state.open ? '<span class="badge b-open">Vente ouverte</span>' : '<span class="badge b-closed">Vente fermée — attends le signal</span>'];
+  if (isLastMinute(cfg, sold, state.j)) bd.push('<span class="badge b-last">Dernière minute</span>');
+  if (sold / cfg.cap >= 0.85 && !full) bd.push('<span class="badge b-hot">Plus que ' + (cfg.cap - sold) + ' places !</span>');
+  $("badges").innerHTML = bd.join("");
+
+  const remain = Math.max(0, cfg.maxPer - (ME.bought || 0));
+  const sel = $("qty"), cur = parseInt(sel.value, 10) || 1;
+  const opts = Array.from({ length: Math.max(1, remain) }, (_, i) => i + 1);
+  if (sel.options.length !== opts.length) sel.innerHTML = opts.map(n => `<option>${n}</option>`).join("");
+  sel.value = Math.min(cur, opts.length);
+  $("mine").textContent = ME.bought ? `Tu as acheté ${ME.bought} place${ME.bought > 1 ? "s" : ""} pour ${eur(ME.spent)} (moyenne ${(ME.spent / ME.bought).toFixed(2).replace(".", ",")} €).` : `Tu peux acheter jusqu'à ${cfg.maxPer} place${cfg.maxPer > 1 ? "s" : ""}.`;
+  $("buy").disabled = busy || !state.open || full || remain === 0;
+  $("buy").textContent = remain === 0 ? "Maximum atteint" : full ? "Complet" : !state.open ? "Vente fermée" : "Acheter";
+}
+
+function say(t, ok){ $("msg").innerHTML = `<div class="msg ${ok ? "ok" : "ko"}">${t}</div>`; }
+
+$("buy").onclick = async () => {
+  if (busy) return;
+  const want = Math.min(parseInt($("qty").value, 10) || 1, cfg.maxPer - (ME.bought || 0));
+  if (want <= 0) return;
+  busy = true; render();
+  let prices = [], reason = "", jAt = 0, soldAfter = 0;
+  try {
+    const res = await runTransaction(ref(db, "rooms/" + CODE + "/state"), st => {
+      if (!st) return st;
+      prices = []; reason = "";
+      if (!st.open) { reason = "La vente est fermée."; return; }
+      let s = st.sold || 0;
+      for (let i = 0; i < want; i++) {
+        if (s >= cfg.cap) { reason = "Plus de place disponible."; break; }
+        const pr = priceOf(cfg, s, st.j);
+        if (pr > ME.budget) { reason = `Le prix est passé à ${pr} €, au-dessus de ton budget de ${ME.budget} €.`; break; }
+        prices.push(pr); s++;
+      }
+      if (!prices.length) return;            // annule la transaction
+      jAt = st.j; soldAfter = s;
+      return { ...st, sold: s };
+    });
+    if (!res.committed || !prices.length) { say(reason || "Achat impossible.", false); }
+    else {
+      const total = prices.reduce((a, b) => a + b, 0);
+      await push(ref(db, "rooms/" + CODE + "/purchases"), { pid: PID, name: ME.name, qty: prices.length, prices, total, j: jAt, soldAfter, t: Date.now() });
+      await update(ref(db, "rooms/" + CODE + "/players/" + PID), { bought: (ME.bought || 0) + prices.length, spent: (ME.spent || 0) + total });
+      const detail = prices.length > 1 && prices[0] !== prices[prices.length - 1] ? " (" + prices.map(eur).join(" + ") + ")" : "";
+      say(`Réservé : ${prices.length} place${prices.length > 1 ? "s" : ""} pour ${eur(total)}${detail}.` + (reason ? " " + reason : ""), true);
+    }
+  } catch(e) { say("Erreur : " + e.message, false); }
+  busy = false; render();
+};
+</script>
+</body>
+</html>
