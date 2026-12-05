@@ -250,7 +250,9 @@ $("reset").onclick = async () => {
   await update(ref(db, "rooms/" + CODE), upd); lastPrice = null;
 };
 
-const qp = new URLSearchParams(location.search).get("code");
+const QS = new URLSearchParams(location.search);
+[["cap","sCap"],["max","sMax"],["base","sBase"],["floor","sFloor"],["ceil","sCeil"],["artist","sArtist"]].forEach(([k,id]) => { if (QS.get(k)) $(id).value = QS.get(k); });
+const qp = QS.get("code");
 let saved = null; try { saved = localStorage.getItem("ondes_prof_code"); } catch(e) {}
 if (qp) enter(qp.toUpperCase());
 else if (saved) $("resumeCode").value = saved;
