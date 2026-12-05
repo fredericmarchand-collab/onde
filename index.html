@@ -342,7 +342,11 @@ function render(){
     if(!s.full && s.left!==null && s.left<=15) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
     h += '<div class="left">'+lt+'</div>';
     h += spark(c.id);
-    h += '<div class="buy"><button '+(s.full||anim?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver un lot de 5 places</button></div></div>';
+    h += '<div class="buy"><select id="q'+c.id+'" aria-label="Nombre de places">'+[1,2,3,4].map(function(n){return '<option value="'+n+'">'+n+' place'+(n>1?'s':'')+'</option>';}).join("")+'</select>';
+    h += '<button '+(s.full||anim?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver</button></div></div>';
+    card.innerHTML=h; g.appendChild(card);
+    if(keep[c.id]) document.getElementById("q"+c.id).value = keep[c.id];
+    return;
     card.innerHTML=h; g.appendChild(card);
   });
   renderCart();
@@ -362,7 +366,7 @@ function play(){
 
 function buy(id){
   var c = CONCERTS.filter(function(x){return x.id===id;})[0];
-  var q = 5;
+  var q = parseInt(document.getElementById("q"+id).value,10);
   var bought=0, total=0, first=state(c).price, mn=Infinity, mx=0;
   for(var i=0;i<q;i++){ var s=state(c); if(s.full) break; total+=s.price; bought++; mn=Math.min(mn,s.price); mx=Math.max(mx,s.price); extra[id]=(extra[id]||0)+1; }
   if(!bought) return;
