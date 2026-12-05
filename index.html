@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONDES — Salle de concerts · Bordeaux (site fictif)</title>
+<style>
+  :root{
+    --bg:#0f1020; --bg2:#17182e; --card:#1e2040; --line:#2e3160;
+    --txt:#f3f2f8; --muted:#a9a8c4; --accent:#ff5a5f; --accent2:#ffb400;
+    --ok:#3ccf91; --blue:#5b8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  .ribbon{background:var(--accent2);color:#1a1400;text-align:center;font-size:13px;font-weight:600;padding:6px 10px}
+  header{background:linear-gradient(120deg,#1b1c3a,#2a1033);border-bottom:1px solid var(--line)}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo-mark{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--accent),var(--accent2),var(--blue),var(--accent));display:grid;place-items:center}
+  .logo-mark span{width:30px;height:30px;border-radius:50%;background:#1b1c3a;display:block}
+  .logo h1{margin:0;font-size:28px;letter-spacing:6px}
+  .logo small{display:block;color:var(--muted);letter-spacing:1px;font-size:12px}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+  nav.tabs button{background:transparent;border:1px solid var(--line);color:var(--txt);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+  nav.tabs button.on{background:var(--accent);border-color:var(--accent);font-weight:700}
+
+  .timebar{background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .tb{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .tb .lbl{color:var(--muted);font-size:13px}
+  .tb .date{font-size:18px;font-weight:700;min-width:250px}
+  .tb button{background:var(--card);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+  .tb button:disabled{opacity:.35;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block;cursor:pointer}
+  .dots i.on{background:var(--accent2)}
+  .tb .hint{font-size:12px;color:var(--muted);flex-basis:100%}
+
+  main{padding:24px 0 50px}
+  .panel{display:none}.panel.on{display:block}
+  h2{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 20px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .poster{height:150px;position:relative;display:flex;align-items:flex-end;padding:14px}
+  .poster .art{font-size:24px;font-weight:800;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .poster .genre{position:absolute;top:12px;left:14px;font-size:11px;text-transform:uppercase;letter-spacing:2px;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:999px}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .meta{font-size:14px;color:var(--muted)}
+  .meta b{color:var(--txt)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;min-height:22px}
+  .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+  .b-launch{background:#1f3b6e;color:#bcd2ff}
+  .b-hot{background:#5a1a22;color:#ffb3b6}
+  .b-last{background:#4a3a00;color:#ffd666}
+  .b-soon{background:#123f31;color:#8ff0c6}
+  .gauge{background:#12132a;border-radius:999px;height:10px;overflow:hidden}
+  .gauge span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent2),var(--accent))}
+  .gl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:4px}
+  .gl span{white-space:nowrap}
+  .price{display:flex;align-items:baseline;gap:8px}
+  .price .v{font-size:34px;font-weight:800}
+  .price .u{color:var(--muted);font-size:13px}
+  .left{font-size:13px;color:var(--accent2);font-weight:600;min-height:18px}
+  .buy{display:flex;gap:8px;margin-top:auto}
+  .buy select{background:#12132a;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .buy button{flex:1;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-size:14px}
+  .buy button:disabled{background:#444;cursor:default}
+  .past{opacity:.55}
+
+  .cart{margin-top:26px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .cart h3{margin:0 0 8px;font-size:16px}
+  .cart table{width:100%;border-collapse:collapse;font-size:14px}
+  .cart td,.cart th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .cart .tot{font-weight:800}
+  .btn2{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:10px}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#111;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;max-width:92vw;transition:transform .3s;z-index:20}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .toast b{color:var(--accent)}
+
+  .reviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .rev .stars{color:var(--accent2);letter-spacing:2px}
+  .rev .who{font-size:13px;color:var(--muted);margin-top:8px}
+
+  .pro{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+  .pro h3{margin:0 0 6px}
+  .seg{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  .seg th,.seg td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+  .seg td.ok{color:var(--ok);font-weight:700}.seg td.no{color:var(--muted)}
+  .slider{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+  .slider input{flex:1;min-width:220px;accent-color:var(--accent)}
+  .slider .pv{font-size:28px;font-weight:800;min-width:90px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:10px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .kpi small{color:var(--muted);display:block;font-size:12px}
+  .kpi b{font-size:22px}
+  .neg{color:var(--accent)}.pos{color:var(--ok)}
+  .bigbtn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px}
+  .bars{margin-top:14px;display:grid;gap:8px}
+  .bar{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;font-size:13px}
+  .bar .tr{background:#12132a;height:16px;border-radius:6px;overflow:hidden}
+  .bar .tr span{display:block;height:100%}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:18px 0;text-align:center}
+  @media (max-width:560px){.bar{grid-template-columns:100px 1fr 80px}.tb{gap:8px}.tb .lbl{display:none}.tb .date{min-width:0;flex:1;text-align:center;font-size:15px}.dots{flex-basis:100%;justify-content:center}.timebar{position:static}}
+</style>
+</head>
+<body>
+
+<div class="ribbon">SITE FICTIF créé pour un usage pédagogique (Mercatique, Terminale STMG). Aucun billet n'est vendu, aucune donnée n'est collectée.</div>
+
+<header>
+  <div class="wrap head">
+    <div class="logo">
+      <div class="logo-mark"><span></span></div>
+      <div><h1>ONDES</h1><small>SALLE DE CONCERTS · BORDEAUX</small></div>
+    </div>
+    <nav class="tabs">
+      <button data-tab="billetterie" class="on">Billetterie</button>
+      <button data-tab="avis">Avis spectateurs</button>
+      <button data-tab="coulisses">Coulisses (espace pro)</button>
+    </nav>
+  </div>
+</header>
+
+<div class="timebar">
+  <div class="wrap tb">
+    <span class="lbl">Nous sommes le :</span>
+    <button id="prev" aria-label="Date précédente">&#9664;</button>
+    <span class="date" id="today"></span>
+    <button id="next" aria-label="Date suivante">&#9654;</button>
+    <div class="dots" id="dots"></div>
+    <span class="hint">Utilisez les flèches pour vous déplacer dans le temps et consulter la billetterie à différentes dates. Changer de date annule vos réservations simulées.</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- BILLETTERIE -->
+  <section class="panel on" id="p-billetterie">
+    <h2>Printemps 2027 à ONDES</h2>
+    <p class="sub">Placement libre, debout. Billets nominatifs, non remboursables.</p>
+    <div class="grid" id="grid"></div>
+
+    <div class="cart">
+      <h3>Mes réservations simulées</h3>
+      <div id="cart"><p class="meta">Aucune réservation pour le moment.</p></div>
+      <button class="btn2" id="reset">Annuler toutes mes réservations</button>
+    </div>
+  </section>
+
+  <!-- AVIS -->
+  <section class="panel" id="p-avis">
+    <h2>Ils sont venus à ONDES</h2>
+    <p class="sub">Avis laissés par des spectateurs (fictifs) après les concerts de la saison dernière.</p>
+    <div class="reviews">
+      <div class="rev"><div class="stars">★★★★★</div>
+        <p>Concert incroyable ! J'ai pris mes places dès l'ouverture de la billetterie, je les ai payées bien moins cher que ce qu'elles valaient trois semaines avant.</p>
+        <div class="who">Inès, 19 ans</div></div>
+      <div class="rev"><div class="stars">★★☆☆☆</div>
+        <p>Super ambiance, mais j'ai payé ma place 68 € et mon voisin m'a dit qu'il avait payé la sienne 36 €. Même concert, même fosse… Je ne comprends pas comment le prix est fixé.</p>
+        <div class="who">Thomas, 27 ans</div></div>
+      <div class="rev"><div class="stars">★★★★☆</div>
+        <p>J'ai hésité longtemps, et trois jours avant le concert le prix avait baissé avec l'offre « Dernière minute ». Bonne affaire ! Par contre, impossible de savoir à l'avance si le prix va monter ou descendre.</p>
+        <div class="who">Karim, 22 ans</div></div>
+      <div class="rev"><div class="stars">★★★☆☆</div>
+        <p>J'ai regardé le site le matin, le prix était de 52 €. Le soir, quand j'ai voulu réserver, il était à 59 €. Ça m'a énervé, je me suis senti un peu piégé.</p>
+        <div class="who">Lucie, 34 ans</div></div>
+      <div class="rev"><div class="stars">★★★★★</div>
+        <p>Je suis étudiant et je ne pouvais pas me payer le concert au départ. J'ai surveillé le site et j'ai pu y aller pour 20 €.</p>
+        <div class="who">Nathan, 18 ans</div></div>
+    </div>
+  </section>
+
+  <!-- COULISSES -->
+  <section class="panel" id="p-coulisses">
+    <h2>Coulisses : prenez la place du gestionnaire de la salle</h2>
+    <p class="sub">Simulation d'un concert dans la grande salle (1 200 places). Une soirée coûte <b>35 000 €</b> à la salle (artiste, techniciens, sécurité, énergie…), que la salle soit pleine ou vide.</p>
+
+    <div class="pro">
+      <h3>1. Qui sont les acheteurs potentiels ?</h3>
+      <p class="meta">Les études de la salle montrent que 1 300 personnes pourraient être intéressées, mais pas toutes au même prix ni au même moment.</p>
+      <table class="seg" id="segTable">
+        <thead><tr><th>Groupe de clients</th><th>Nombre</th><th>Prix maximum accepté</th><th>Moment d'achat</th><th>Achète ?</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pro">
+      <h3>2. Stratégie A : un prix unique pour toutes les places</h3>
+      <p class="meta">Déplacez le curseur pour fixer le prix du billet. Cherchez le prix qui donne le meilleur résultat.</p>
+      <div class="slider">
+        <input type="range" id="pu" min="15" max="90" step="1" value="40">
+        <span class="pv" id="puv">40 €</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Places vendues</small><b id="kSold"></b></div>
+        <div class="kpi"><small>Places restées vides</small><b id="kEmpty"></b></div>
+        <div class="kpi"><small>Chiffre d'affaires</small><b id="kCA"></b></div>
+        <div class="kpi"><small>Résultat de la soirée</small><b id="kRes"></b></div>
+      </div>
+    </div>
+
+    <div class="pro">
+      <h3>3. Stratégie B : faire varier le prix au fil des ventes</h3>
+      <p class="meta">La salle utilise un logiciel qui ajuste le prix en fonction des places restantes et du moment. Ce logiciel coûte <b>3 000 €</b> par soirée (abonnement et personnel formé).</p>
+      <button class="bigbtn" id="runB">Lancer la simulation de la stratégie B</button>
+      <div id="resB" style="display:none">
+        <div class="bars" id="barsB"></div>
+        <div class="kpis">
+          <div class="kpi"><small>Places vendues</small><b id="bSold"></b></div>
+          <div class="kpi"><small>Places restées vides</small><b id="bEmpty"></b></div>
+          <div class="kpi"><small>Chiffre d'affaires</small><b id="bCA"></b></div>
+          <div class="kpi"><small>Résultat (logiciel déduit)</small><b id="bRes"></b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>ONDES est une salle de concerts imaginaire. Les artistes, les prix et les avis sont fictifs et ont été créés pour un cours de mercatique.</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= DONNÉES ET RÈGLE DE PRIX ======================= */
+var DATES = [
+  "mardi 15 décembre 2026",
+  "vendredi 15 janvier 2027",
+  "lundi 15 février 2027",
+  "lundi 15 mars 2027",
+  "jeudi 1er avril 2027",
+  "mercredi 7 avril 2027",
+  "jeudi 8 avril 2027",
+  "lundi 12 avril 2027"
+];
+// jours avant chaque concert pour chaque date de consultation (null = concert passé)
+var CONCERTS = [
+  { id:"A", artist:"Nova Lune", genre:"Pop", day:"Samedi 17 avril 2027 · 20 h", cap:1200, base:45, floor:30, ceil:79,
+    grad:"linear-gradient(135deg,#ff5a5f,#7b2ff7)",
+    fill:[0.12,0.38,0.61,0.78,0.88,0.93,0.95,0.97], j:[123,92,61,33,16,10,9,5] },
+  { id:"B", artist:"Nova Lune", genre:"Pop", day:"Mardi 13 avril 2027 · 20 h", cap:1200, base:45, floor:25, ceil:79,
+    grad:"linear-gradient(135deg,#7b2ff7,#2b5cff)",
+    fill:[0.05,0.15,0.26,0.37,0.45,0.52,0.55,0.74], j:[119,88,57,29,12,6,5,1] },
+  { id:"C", artist:"Les Marées Basses", genre:"Rock", day:"Vendredi 9 avril 2027 · 20 h 30", cap:800, base:32, floor:20, ceil:55,
+    grad:"linear-gradient(135deg,#00a6a6,#1b3a6b)",
+    fill:[0.08,0.22,0.41,0.58,0.72,0.81,0.86,null], j:[115,84,53,25,8,2,1,null] },
+  { id:"D", artist:"Kintsugi", genre:"Électro · DJ set", day:"Jeudi 15 avril 2027 · 23 h", cap:600, base:28, floor:15, ceil:45,
+    grad:"linear-gradient(135deg,#ffb400,#c2185b)",
+    fill:[0.03,0.08,0.14,0.22,0.31,0.38,0.47,0.68], j:[121,90,59,31,14,8,7,3] }
+];
+var TIERS = [ // seuil bas de taux de remplissage -> coefficient
+  {min:0.95, k:1.75}, {min:0.85, k:1.5}, {min:0.70, k:1.3},
+  {min:0.50, k:1.15}, {min:0.25, k:1.0}, {min:0, k:0.8}
+];
+function tierOf(f){ for(var i=0;i<TIERS.length;i++){ if(f>=TIERS[i].min) return i; } return TIERS.length-1; }
+function isLastMinute(j,f){ return j<=7 && f<0.60; }
+function priceOf(c,f,j){
+  var k = TIERS[tierOf(f)].k;
+  if(isLastMinute(j,f)) k = k*0.7;
+  var p = Math.round(c.base*k);
+  return Math.min(c.ceil, Math.max(c.floor, p));
+}
+/* ======================================================================== */
+
+var cur = 0, extra = {}, cart = [];
+
+function fmt(n){ return n.toLocaleString("fr-FR"); }
+function eur(n){ return fmt(n)+" €"; }
+
+function state(c){
+  var j = c.j[cur]; if(j===null) return null;
+  var sold = Math.round(c.fill[cur]*c.cap) + (extra[c.id]||0);
+  sold = Math.min(sold, c.cap);
+  var f = sold/c.cap;
+  var price = priceOf(c,f,j);
+  // places restantes avant le prochain palier de remplissage
+  var t = tierOf(f), left = null;
+  if(t>0){ left = Math.ceil(TIERS[t-1].min*c.cap) - sold; }
+  // en dernière minute, le passage à 60 % fait aussi changer le prix
+  if(isLastMinute(j,f)){ var l2 = Math.ceil(0.60*c.cap)-sold; if(left===null||l2<left) left=l2; }
+  return {j:j, sold:sold, f:f, price:price, left:left, full:sold>=c.cap};
+}
+
+function render(){
+  document.getElementById("today").textContent = DATES[cur];
+  document.getElementById("prev").disabled = cur===0;
+  document.getElementById("next").disabled = cur===DATES.length-1;
+  var dots = document.getElementById("dots"); dots.innerHTML="";
+  DATES.forEach(function(d,i){ var e=document.createElement("i"); if(i===cur)e.className="on"; e.title=d;
+    e.onclick=function(){ go(i); }; dots.appendChild(e); });
+
+  var g = document.getElementById("grid"); g.innerHTML="";
+  CONCERTS.forEach(function(c){
+    var s = state(c);
+    var card = document.createElement("div"); card.className="card"+(s?"":" past");
+    var h = '<div class="poster" style="background:'+c.grad+'"><span class="genre">'+c.genre+'</span><div class="art">'+c.artist+'</div></div><div class="body">';
+    h += '<div class="meta"><b>'+c.day+'</b><br>Jauge : '+fmt(c.cap)+' places</div>';
+    if(!s){
+      h += '<div class="badges"><span class="badge b-soon">Concert terminé</span></div><div class="meta">Merci à tous les spectateurs !</div></div>';
+      card.innerHTML=h; g.appendChild(card); return;
+    }
+    var b = [];
+    if(s.f<0.25) b.push('<span class="badge b-launch">Tarif de lancement</span>');
+    if(isLastMinute(s.j,s.f)) b.push('<span class="badge b-last">Dernière minute</span>');
+    if(s.f>=0.85) b.push('<span class="badge b-hot">Forte demande</span>');
+    h += '<div class="meta">Concert dans <b>'+s.j+' jour'+(s.j>1?'s':'')+'</b></div>';
+    h += '<div class="badges">'+b.join("")+'</div>';
+    h += '<div><div class="gauge"><span style="width:'+Math.round(s.f*100)+'%"></span></div><div class="gl"><span>Remplissage : <b>'+Math.round(s.f*100)+' %</b></span><span>'+fmt(c.cap-s.sold)+' places restantes</span></div></div>';
+    h += '<div class="price"><span class="v">'+(s.full?"—":eur(s.price))+'</span><span class="u">'+(s.full?"COMPLET":"la place")+'</span></div>';
+    var lt = "";
+    if(!s.full && s.left!==null && s.left<=40) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
+    h += '<div class="left">'+lt+'</div>';
+    h += '<div class="buy"><select id="q'+c.id+'">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option>'+n+'</option>';}).join("")+'</select>';
+    h += '<button '+(s.full?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver</button></div></div>';
+    card.innerHTML=h; g.appendChild(card);
+  });
+  renderCart();
+}
+
+function buy(id){
+  var c = CONCERTS.filter(function(x){return x.id===id;})[0];
+  var q = parseInt(document.getElementById("q"+id).value,10);
+  var bought=0, total=0, first=state(c).price;
+  for(var i=0;i<q;i++){ var s=state(c); if(s.full) break; total+=s.price; bought++; extra[id]=(extra[id]||0)+1; }
+  if(!bought) return;
+  cart.push({c:c, n:bought, total:total});
+  var after = state(c);
+  var msg = "Réservation simulée : <b>"+bought+" place"+(bought>1?"s":"")+"</b> pour "+c.artist+" — total <b>"+eur(total)+"</b>.";
+  if(after.full) msg += " Le concert est maintenant complet.";
+  else if(after.price!==first) msg += " Attention : le prix de la place vient de passer de "+eur(first)+" à <b>"+eur(after.price)+"</b>.";
+  toast(msg);
+  render();
+}
+
+function renderCart(){
+  var el = document.getElementById("cart");
+  if(!cart.length){ el.innerHTML='<p class="meta">Aucune réservation pour le moment.</p>'; return; }
+  var t=0, h='<table><tr><th>Concert</th><th>Places</th><th>Prix moyen</th><th>Total</th></tr>';
+  cart.forEach(function(r){ t+=r.total; h+='<tr><td>'+r.c.artist+' — '+r.c.day.split(" · ")[0]+'</td><td>'+r.n+'</td><td>'+(r.total/r.n).toFixed(2).replace(".",",")+' €</td><td>'+eur(r.total)+'</td></tr>'; });
+  h+='<tr class="tot"><td colspan="3">Total</td><td>'+eur(t)+'</td></tr></table>';
+  el.innerHTML=h;
+}
+
+function go(i){ cur=Math.max(0,Math.min(DATES.length-1,i)); extra={}; cart=[]; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+document.getElementById("prev").onclick=function(){go(cur-1);};
+document.getElementById("next").onclick=function(){go(cur+1);};
+document.getElementById("reset").onclick=function(){ extra={}; cart=[]; render(); };
+
+var tt;
+function toast(m){ var e=document.getElementById("toast"); e.innerHTML=m; e.classList.add("on"); clearTimeout(tt); tt=setTimeout(function(){e.classList.remove("on");},5000); }
+
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(x){x.classList.remove("on");});
+    document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on"); document.getElementById("p-"+b.dataset.tab).classList.add("on");
+    document.querySelector(".timebar").style.display = b.dataset.tab==="billetterie" ? "" : "none";
+  };
+});
+
+/* ======================= SIMULATEUR COULISSES ======================= */
+var CAPA = 1200, FIXED = 35000, SOFT = 3000;
+var SEGS = [
+  {name:"Fans de la première heure", n:250, wtp:75, when:"Dès l'ouverture (4 mois avant)", col:"#ff5a5f"},
+  {name:"Habitués de la salle", n:350, wtp:50, when:"1 à 2 mois avant", col:"#ffb400"},
+  {name:"Étudiants", n:300, wtp:32, when:"2 semaines avant", col:"#3ccf91"},
+  {name:"Indécis de dernière minute", n:400, wtp:22, when:"La dernière semaine", col:"#5b8cff"}
+];
+function simA(p){
+  var left=CAPA, rows=[];
+  SEGS.forEach(function(s){ var k = s.wtp>=p ? Math.min(s.n,left) : 0; left-=k; rows.push(k); });
+  var sold=CAPA-left; return {rows:rows, sold:sold, ca:sold*p};
+}
+function simB(){
+  var left=CAPA, rows=[], ca=0;
+  SEGS.forEach(function(s){ var k=Math.min(s.n,left); left-=k; rows.push(k); ca+=k*s.wtp; });
+  return {rows:rows, sold:CAPA-left, ca:ca};
+}
+function renderA(){
+  var p = parseInt(document.getElementById("pu").value,10);
+  document.getElementById("puv").textContent = p+" €";
+  var r = simA(p);
+  var tb = document.querySelector("#segTable tbody"); tb.innerHTML="";
+  SEGS.forEach(function(s,i){
+    var ok = r.rows[i]>0;
+    var txt = ok ? (r.rows[i]===s.n ? "Oui ("+fmt(s.n)+")" : "En partie ("+fmt(r.rows[i])+" / salle pleine)") : "Non, trop cher";
+    tb.innerHTML += '<tr><td>'+s.name+'</td><td>'+fmt(s.n)+'</td><td>'+s.wtp+' €</td><td>'+s.when+'</td><td class="'+(ok?"ok":"no")+'">'+txt+'</td></tr>';
+  });
+  document.getElementById("kSold").textContent = fmt(r.sold);
+  document.getElementById("kEmpty").textContent = fmt(CAPA-r.sold);
+  document.getElementById("kCA").textContent = eur(r.ca);
+  var res = r.ca-FIXED, e=document.getElementById("kRes");
+  e.textContent = (res>0?"+":"")+eur(res); e.className = res>=0?"pos":"neg";
+}
+document.getElementById("pu").oninput = renderA;
+document.getElementById("runB").onclick = function(){
+  var r = simB(); document.getElementById("resB").style.display="block";
+  var bars = document.getElementById("barsB"); bars.innerHTML="";
+  SEGS.forEach(function(s,i){
+    bars.innerHTML += '<div class="bar"><span>'+s.name+'</span><div class="tr"><span style="width:'+(r.rows[i]/400*100)+'%;background:'+s.col+'"></span></div><span>'+fmt(r.rows[i])+' × '+s.wtp+' €</span></div>';
+  });
+  document.getElementById("bSold").textContent = fmt(r.sold);
+  document.getElementById("bEmpty").textContent = fmt(CAPA-r.sold);
+  document.getElementById("bCA").textContent = eur(r.ca);
+  var res = r.ca-FIXED-SOFT, e=document.getElementById("bRes");
+  e.textContent = (res>0?"+":"")+eur(res); e.className = res>=0?"pos":"neg";
+};
+
+render(); renderA();
+</script>
+</body>
+</html>
