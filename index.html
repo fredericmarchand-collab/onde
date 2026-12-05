@@ -104,6 +104,11 @@
   .bar{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;font-size:13px}
   .bar .tr{background:#12132a;height:16px;border-radius:6px;overflow:hidden}
   .bar .tr span{display:block;height:100%}
+  .tb button.play{width:auto;height:38px;padding:0 14px;background:var(--blue);border:0;font-size:14px;font-weight:700}
+  .price.up .v{color:#ff8a8d}.price.down .v{color:#7ff0bd}
+  .spark{width:100%;height:46px;display:block}.spark path{fill:none;stroke:var(--accent2);stroke-width:2;vector-effect:non-scaling-stroke}
+  .spark-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .spark-empty{font-size:11px;color:var(--muted);font-style:italic}
   footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:18px 0;text-align:center}
   @media (max-width:560px){.bar{grid-template-columns:100px 1fr 80px}.tb{gap:8px}.tb .lbl{display:none}.tb .date{min-width:0;flex:1;text-align:center;font-size:15px}.dots{flex-basis:100%;justify-content:center}.timebar{position:static}}
 </style>
@@ -133,7 +138,8 @@
     <span class="date" id="today"></span>
     <button id="next" aria-label="Date suivante">&#9654;</button>
     <div class="dots" id="dots"></div>
-    <span class="hint">Utilisez les flèches pour vous déplacer dans le temps et consulter la billetterie à différentes dates. Changer de date annule vos réservations simulées.</span>
+    <button id="play" class="play"></button>
+    <span class="hint">Flèches : sauter d'une date à l'autre. Bouton « Faire défiler » : voir les ventes et les prix évoluer jour après jour jusqu'à la date suivante. Changer de date annule vos réservations simulées.</span>
   </div>
 </div>
 
@@ -227,111 +233,147 @@
 
 <script>
 /* ======================= DONNÉES ET RÈGLE DE PRIX ======================= */
-var DATES = [
-  "mardi 15 décembre 2026",
-  "vendredi 15 janvier 2027",
-  "lundi 15 février 2027",
-  "lundi 15 mars 2027",
-  "jeudi 1er avril 2027",
-  "mercredi 7 avril 2027",
-  "jeudi 8 avril 2027",
-  "lundi 12 avril 2027"
-];
-// jours avant chaque concert pour chaque date de consultation (null = concert passé)
+var DATES_ISO = ["2026-12-15","2027-01-15","2027-02-15","2027-03-15","2027-04-01","2027-04-07","2027-04-08","2027-04-12"];
+// remplissage observé et jours avant le concert à chaque date de consultation (null = concert passé)
 var CONCERTS = [
-  { id:"A", artist:"Nova Lune", genre:"Pop", day:"Samedi 17 avril 2027 · 20 h", cap:1200, base:45, floor:30, ceil:79,
+  { id:"A", artist:"Nova Lune", genre:"Pop", day:"Samedi 17 avril 2027 · 20 h", cap:1200, base:45, floor:30, ceil:89,
     grad:"linear-gradient(135deg,#ff5a5f,#7b2ff7)",
     fill:[0.12,0.38,0.61,0.78,0.88,0.93,0.95,0.97], j:[123,92,61,33,16,10,9,5] },
-  { id:"B", artist:"Nova Lune", genre:"Pop", day:"Mardi 13 avril 2027 · 20 h", cap:1200, base:45, floor:25, ceil:79,
+  { id:"B", artist:"Nova Lune", genre:"Pop", day:"Mardi 13 avril 2027 · 20 h", cap:1200, base:45, floor:25, ceil:89,
     grad:"linear-gradient(135deg,#7b2ff7,#2b5cff)",
     fill:[0.05,0.15,0.26,0.37,0.45,0.52,0.55,0.74], j:[119,88,57,29,12,6,5,1] },
-  { id:"C", artist:"Les Marées Basses", genre:"Rock", day:"Vendredi 9 avril 2027 · 20 h 30", cap:800, base:32, floor:20, ceil:55,
+  { id:"C", artist:"Les Marées Basses", genre:"Rock", day:"Vendredi 9 avril 2027 · 20 h 30", cap:800, base:32, floor:20, ceil:59,
     grad:"linear-gradient(135deg,#00a6a6,#1b3a6b)",
     fill:[0.08,0.22,0.41,0.58,0.72,0.81,0.86,null], j:[115,84,53,25,8,2,1,null] },
   { id:"D", artist:"Kintsugi", genre:"Électro · DJ set", day:"Jeudi 15 avril 2027 · 23 h", cap:600, base:28, floor:15, ceil:45,
     grad:"linear-gradient(135deg,#ffb400,#c2185b)",
     fill:[0.03,0.08,0.14,0.22,0.31,0.38,0.47,0.68], j:[121,90,59,31,14,8,7,3] }
 ];
-var TIERS = [ // seuil bas de taux de remplissage -> coefficient
-  {min:0.95, k:1.75}, {min:0.85, k:1.5}, {min:0.70, k:1.3},
-  {min:0.50, k:1.15}, {min:0.25, k:1.0}, {min:0, k:0.8}
-];
-function tierOf(f){ for(var i=0;i<TIERS.length;i++){ if(f>=TIERS[i].min) return i; } return TIERS.length-1; }
 function isLastMinute(j,f){ return j<=7 && f<0.60; }
 function priceOf(c,f,j){
-  var k = TIERS[tierOf(f)].k;
-  if(isLastMinute(j,f)) k = k*0.7;
+  var k = 0.8 + 0.2*f + 0.8*f*f;                 // plus la salle se remplit, plus le prix monte (de plus en plus vite)
+  if(isLastMinute(j,f)) k = k*(0.55 + 0.03*j);    // dernière minute : remise d'autant plus forte que le concert approche
+  else if(j<=14 && f>=0.60) k = k*(1 + (14-j)*0.01); // salle bien remplie à l'approche du concert : majoration
   var p = Math.round(c.base*k);
   return Math.min(c.ceil, Math.max(c.floor, p));
 }
 /* ======================================================================== */
 
-var cur = 0, extra = {}, cart = [];
+var cur = 0, extra = {}, cart = [], anim = null, hist = {}, lastShown = {};
+CONCERTS.forEach(function(c){ hist[c.id] = {}; });
 
 function fmt(n){ return n.toLocaleString("fr-FR"); }
 function eur(n){ return fmt(n)+" €"; }
+function dayDiff(a,b){ return Math.round((new Date(b)-new Date(a))/864e5); }
+function dateLabel(iso, plus){
+  var d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+(plus||0));
+  var s = d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return s.replace(/^(\S+) 1 /,"$1 1er ");
+}
 
+// état d'un concert à la position courante (date de consultation + éventuel défilement)
 function state(c){
-  var j = c.j[cur]; if(j===null) return null;
-  var sold = Math.round(c.fill[cur]*c.cap) + (extra[c.id]||0);
-  sold = Math.min(sold, c.cap);
-  var f = sold/c.cap;
-  var price = priceOf(c,f,j);
-  // places restantes avant le prochain palier de remplissage
-  var t = tierOf(f), left = null;
-  if(t>0){ left = Math.ceil(TIERS[t-1].min*c.cap) - sold; }
-  // en dernière minute, le passage à 60 % fait aussi changer le prix
-  if(isLastMinute(j,f)){ var l2 = Math.ceil(0.60*c.cap)-sold; if(left===null||l2<left) left=l2; }
+  var t = anim ? anim.t : 0, j, f0;
+  if(!anim){
+    j = c.j[cur]; if(j===null) return null; f0 = c.fill[cur];
+  } else {
+    if(c.j[cur]===null) return null;
+    var span = dayDiff(DATES_ISO[cur], DATES_ISO[cur+1]), el = span*t;
+    var jc = c.j[cur]-el; if(jc < 0) return null;
+    j = Math.max(0, Math.ceil(jc));
+    var target = c.fill[cur+1]!==null ? c.fill[cur+1] : Math.min(0.99, c.fill[cur]+0.08);
+    var frac = c.fill[cur+1]!==null ? t : Math.min(1, el/c.j[cur]);
+    f0 = c.fill[cur] + (target-c.fill[cur])*frac;
+  }
+  var sold = Math.min(c.cap, Math.round(f0*c.cap) + (extra[c.id]||0));
+  var f = sold/c.cap, price = priceOf(c,f,j);
+  var left = null;
+  for(var n=1;n<=80 && sold+n<=c.cap;n++){ if(priceOf(c,(sold+n)/c.cap,j)!==price){ left=n; break; } }
   return {j:j, sold:sold, f:f, price:price, left:left, full:sold>=c.cap};
+}
+function pos(){ return cur + (anim?anim.t:0); }
+
+function spark(id){
+  var pts = Object.keys(hist[id]).map(Number).sort(function(a,b){return a-b;});
+  if(pts.length<2) return '<div class="spark-empty">Faites défiler le temps pour voir l\'évolution du prix.</div>';
+  var vals = pts.map(function(k){return hist[id][k];});
+  var mn = Math.min.apply(null,vals)-2, mx = Math.max.apply(null,vals)+2, W=220, H=46;
+  var d = pts.map(function(k,i){ var x=(k/7)*W, y=H-((hist[id][k]-mn)/(mx-mn))*H; return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); }).join(" ");
+  return '<svg class="spark" viewBox="-2 -4 '+(W+4)+' '+(H+8)+'" preserveAspectRatio="none"><path d="'+d+'"/></svg><div class="spark-l"><span>déc.</span><span>min '+Math.min.apply(null,vals)+' € · max '+Math.max.apply(null,vals)+' €</span><span>avr.</span></div>';
 }
 
 function render(){
-  document.getElementById("today").textContent = DATES[cur];
-  document.getElementById("prev").disabled = cur===0;
-  document.getElementById("next").disabled = cur===DATES.length-1;
+  var el = anim ? Math.floor(dayDiff(DATES_ISO[cur], DATES_ISO[cur+1])*anim.t) : 0;
+  document.getElementById("today").textContent = dateLabel(DATES_ISO[cur], el);
+  document.getElementById("prev").disabled = cur===0 || !!anim;
+  document.getElementById("next").disabled = cur===DATES_ISO.length-1 || !!anim;
+  var pl = document.getElementById("play");
+  pl.disabled = cur===DATES_ISO.length-1;
+  pl.textContent = anim ? "⏸ Ventes en cours…" : (cur===DATES_ISO.length-1 ? "Dernière date disponible" : "▶ Faire défiler les ventes jusqu'au "+dateLabel(DATES_ISO[cur+1]).replace(/ \d{4}$/,""));
   var dots = document.getElementById("dots"); dots.innerHTML="";
-  DATES.forEach(function(d,i){ var e=document.createElement("i"); if(i===cur)e.className="on"; e.title=d;
-    e.onclick=function(){ go(i); }; dots.appendChild(e); });
+  DATES_ISO.forEach(function(d,i){ var e=document.createElement("i"); if(i===cur)e.className="on"; e.title=dateLabel(d);
+    e.onclick=function(){ if(!anim) go(i); }; dots.appendChild(e); });
 
-  var g = document.getElementById("grid"); g.innerHTML="";
+  var g = document.getElementById("grid");
+  var keep = {}; CONCERTS.forEach(function(c){ var s=document.getElementById("q"+c.id); if(s) keep[c.id]=s.value; });
+  g.innerHTML="";
   CONCERTS.forEach(function(c){
     var s = state(c);
     var card = document.createElement("div"); card.className="card"+(s?"":" past");
     var h = '<div class="poster" style="background:'+c.grad+'"><span class="genre">'+c.genre+'</span><div class="art">'+c.artist+'</div></div><div class="body">';
     h += '<div class="meta"><b>'+c.day+'</b><br>Jauge : '+fmt(c.cap)+' places</div>';
     if(!s){
-      h += '<div class="badges"><span class="badge b-soon">Concert terminé</span></div><div class="meta">Merci à tous les spectateurs !</div></div>';
+      h += '<div class="badges"><span class="badge b-soon">Concert terminé</span></div><div class="meta">Merci à tous les spectateurs !</div>'+spark(c.id)+'</div>';
       card.innerHTML=h; g.appendChild(card); return;
     }
+    hist[c.id][Math.round(pos()*50)/50] = s.price;
     var b = [];
     if(s.f<0.25) b.push('<span class="badge b-launch">Tarif de lancement</span>');
     if(isLastMinute(s.j,s.f)) b.push('<span class="badge b-last">Dernière minute</span>');
     if(s.f>=0.85) b.push('<span class="badge b-hot">Forte demande</span>');
-    h += '<div class="meta">Concert dans <b>'+s.j+' jour'+(s.j>1?'s':'')+'</b></div>';
+    var prev = lastShown[c.id], arrow = "", cls = "";
+    if(prev!==undefined && prev!==s.price){ arrow = s.price>prev ? " ▲" : " ▼"; cls = s.price>prev ? " up" : " down"; }
+    lastShown[c.id] = s.price;
+    h += '<div class="meta">Concert dans <b>'+(s.j===0?"quelques heures":s.j+' jour'+(s.j>1?'s':''))+'</b></div>';
     h += '<div class="badges">'+b.join("")+'</div>';
     h += '<div><div class="gauge"><span style="width:'+Math.round(s.f*100)+'%"></span></div><div class="gl"><span>Remplissage : <b>'+Math.round(s.f*100)+' %</b></span><span>'+fmt(c.cap-s.sold)+' places restantes</span></div></div>';
-    h += '<div class="price"><span class="v">'+(s.full?"—":eur(s.price))+'</span><span class="u">'+(s.full?"COMPLET":"la place")+'</span></div>';
+    h += '<div class="price'+cls+'"><span class="v">'+(s.full?"—":eur(s.price))+'</span><span class="u">'+(s.full?"COMPLET":"la place"+arrow)+'</span></div>';
     var lt = "";
-    if(!s.full && s.left!==null && s.left<=40) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
+    if(!s.full && s.left!==null && s.left<=60) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
     h += '<div class="left">'+lt+'</div>';
-    h += '<div class="buy"><select id="q'+c.id+'">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option>'+n+'</option>';}).join("")+'</select>';
-    h += '<button '+(s.full?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver</button></div></div>';
+    h += spark(c.id);
+    h += '<div class="buy"><select id="q'+c.id+'">'+[1,2,4,6,10,20,50].map(function(n){return '<option value="'+n+'">'+n+(n>=20?" (groupe)":"")+'</option>';}).join("")+'</select>';
+    h += '<button '+(s.full||anim?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver</button></div></div>';
     card.innerHTML=h; g.appendChild(card);
+    if(keep[c.id]) document.getElementById("q"+c.id).value = keep[c.id];
   });
   renderCart();
+}
+
+function play(){
+  if(anim || cur>=DATES_ISO.length-1) return;
+  var start = Date.now(), DUR = 16000;
+  anim = {t:0};
+  var timer = setInterval(function(){
+    anim.t = Math.min(1,(Date.now()-start)/DUR);
+    render();
+    if(anim.t>=1){ clearInterval(timer); anim=null; cur++; extra={}; cart=[]; render();
+      toast("Nous sommes maintenant le <b>"+dateLabel(DATES_ISO[cur])+"</b>. Observez l'évolution des prix sur les courbes."); }
+  }, 120);
 }
 
 function buy(id){
   var c = CONCERTS.filter(function(x){return x.id===id;})[0];
   var q = parseInt(document.getElementById("q"+id).value,10);
-  var bought=0, total=0, first=state(c).price;
-  for(var i=0;i<q;i++){ var s=state(c); if(s.full) break; total+=s.price; bought++; extra[id]=(extra[id]||0)+1; }
+  var bought=0, total=0, first=state(c).price, mn=Infinity, mx=0;
+  for(var i=0;i<q;i++){ var s=state(c); if(s.full) break; total+=s.price; bought++; mn=Math.min(mn,s.price); mx=Math.max(mx,s.price); extra[id]=(extra[id]||0)+1; }
   if(!bought) return;
   cart.push({c:c, n:bought, total:total});
   var after = state(c);
-  var msg = "Réservation simulée : <b>"+bought+" place"+(bought>1?"s":"")+"</b> pour "+c.artist+" — total <b>"+eur(total)+"</b>.";
+  var msg = "Réservation simulée : <b>"+bought+" place"+(bought>1?"s":"")+"</b> pour "+c.artist+" — total <b>"+eur(total)+"</b>";
+  msg += mn!==mx ? " (places payées entre "+eur(mn)+" et "+eur(mx)+")." : ".";
   if(after.full) msg += " Le concert est maintenant complet.";
-  else if(after.price!==first) msg += " Attention : le prix de la place vient de passer de "+eur(first)+" à <b>"+eur(after.price)+"</b>.";
+  else if(after.price!==first) msg += " Le prix de la place est passé de "+eur(first)+" à <b>"+eur(after.price)+"</b>.";
   toast(msg);
   render();
 }
@@ -345,9 +387,10 @@ function renderCart(){
   el.innerHTML=h;
 }
 
-function go(i){ cur=Math.max(0,Math.min(DATES.length-1,i)); extra={}; cart=[]; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function go(i){ cur=Math.max(0,Math.min(DATES_ISO.length-1,i)); extra={}; cart=[]; render(); window.scrollTo({top:0,behavior:"smooth"}); }
 document.getElementById("prev").onclick=function(){go(cur-1);};
 document.getElementById("next").onclick=function(){go(cur+1);};
+document.getElementById("play").onclick=play;
 document.getElementById("reset").onclick=function(){ extra={}; cart=[]; render(); };
 
 var tt;
