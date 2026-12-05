@@ -184,11 +184,11 @@
   <!-- COULISSES -->
   <section class="panel" id="p-coulisses">
     <h2>Coulisses : prenez la place du gestionnaire de la salle</h2>
-    <p class="sub">Simulation d'un concert dans la grande salle (1 200 places). Une soirée coûte <b>35 000 €</b> à la salle (artiste, techniciens, sécurité, énergie…), que la salle soit pleine ou vide.</p>
+    <p class="sub">Simulation d'un concert dans la petite salle (120 places). Une soirée coûte <b>3 500 €</b> à la salle (artiste, techniciens, sécurité, énergie…), que la salle soit pleine ou vide.</p>
 
     <div class="pro">
       <h3>1. Qui sont les acheteurs potentiels ?</h3>
-      <p class="meta">Les études de la salle montrent que 1 300 personnes pourraient être intéressées, mais pas toutes au même prix ni au même moment.</p>
+      <p class="meta">Les études de la salle montrent que 130 personnes pourraient être intéressées, mais pas toutes au même prix ni au même moment.</p>
       <table class="seg" id="segTable">
         <thead><tr><th>Groupe de clients</th><th>Nombre</th><th>Prix maximum accepté</th><th>Moment d'achat</th><th>Achète ?</th></tr></thead>
         <tbody></tbody>
@@ -212,7 +212,7 @@
 
     <div class="pro">
       <h3>3. Stratégie B : faire varier le prix au fil des ventes</h3>
-      <p class="meta">La salle utilise un logiciel qui ajuste le prix en fonction des places restantes et du moment. Ce logiciel coûte <b>3 000 €</b> par soirée (abonnement et personnel formé).</p>
+      <p class="meta">La salle utilise un logiciel qui ajuste le prix en fonction des places restantes et du moment. Ce logiciel coûte <b>300 €</b> par soirée (abonnement et personnel formé).</p>
       <button class="bigbtn" id="runB">Lancer la simulation de la stratégie B</button>
       <div id="resB" style="display:none">
         <div class="bars" id="barsB"></div>
@@ -236,16 +236,16 @@
 var DATES_ISO = ["2026-12-15","2027-01-15","2027-02-15","2027-03-15","2027-04-01","2027-04-07","2027-04-08","2027-04-12"];
 // remplissage observé et jours avant le concert à chaque date de consultation (null = concert passé)
 var CONCERTS = [
-  { id:"A", artist:"Nova Lune", genre:"Pop", day:"Samedi 17 avril 2027 · 20 h", cap:1200, base:45, floor:30, ceil:89,
+  { id:"A", artist:"Nova Lune", genre:"Pop", day:"Samedi 17 avril 2027 · 20 h", cap:120, base:45, floor:30, ceil:89,
     grad:"linear-gradient(135deg,#ff5a5f,#7b2ff7)",
     fill:[0.12,0.38,0.61,0.78,0.88,0.93,0.95,0.97], j:[123,92,61,33,16,10,9,5] },
-  { id:"B", artist:"Nova Lune", genre:"Pop", day:"Mardi 13 avril 2027 · 20 h", cap:1200, base:45, floor:25, ceil:89,
+  { id:"B", artist:"Nova Lune", genre:"Pop", day:"Mardi 13 avril 2027 · 20 h", cap:120, base:45, floor:25, ceil:89,
     grad:"linear-gradient(135deg,#7b2ff7,#2b5cff)",
     fill:[0.05,0.15,0.26,0.37,0.45,0.52,0.55,0.74], j:[119,88,57,29,12,6,5,1] },
-  { id:"C", artist:"Les Marées Basses", genre:"Rock", day:"Vendredi 9 avril 2027 · 20 h 30", cap:800, base:32, floor:20, ceil:59,
+  { id:"C", artist:"Les Marées Basses", genre:"Rock", day:"Vendredi 9 avril 2027 · 20 h 30", cap:80, base:32, floor:20, ceil:59,
     grad:"linear-gradient(135deg,#00a6a6,#1b3a6b)",
     fill:[0.08,0.22,0.41,0.58,0.72,0.81,0.86,null], j:[115,84,53,25,8,2,1,null] },
-  { id:"D", artist:"Kintsugi", genre:"Électro · DJ set", day:"Jeudi 15 avril 2027 · 23 h", cap:600, base:28, floor:15, ceil:45,
+  { id:"D", artist:"Kintsugi", genre:"Électro · DJ set", day:"Jeudi 15 avril 2027 · 23 h", cap:60, base:28, floor:15, ceil:45,
     grad:"linear-gradient(135deg,#ffb400,#c2185b)",
     fill:[0.03,0.08,0.14,0.22,0.31,0.38,0.47,0.68], j:[121,90,59,31,14,8,7,3] }
 ];
@@ -288,7 +288,7 @@ function state(c){
   var sold = Math.min(c.cap, Math.round(f0*c.cap) + (extra[c.id]||0));
   var f = sold/c.cap, price = priceOf(c,f,j);
   var left = null;
-  for(var n=1;n<=80 && sold+n<=c.cap;n++){ if(priceOf(c,(sold+n)/c.cap,j)!==price){ left=n; break; } }
+  for(var n=1;n<=40 && sold+n<=c.cap;n++){ if(priceOf(c,(sold+n)/c.cap,j)!==price){ left=n; break; } }
   return {j:j, sold:sold, f:f, price:price, left:left, full:sold>=c.cap};
 }
 function pos(){ return cur + (anim?anim.t:0); }
@@ -339,13 +339,11 @@ function render(){
     h += '<div><div class="gauge"><span style="width:'+Math.round(s.f*100)+'%"></span></div><div class="gl"><span>Remplissage : <b>'+Math.round(s.f*100)+' %</b></span><span>'+fmt(c.cap-s.sold)+' places restantes</span></div></div>';
     h += '<div class="price'+cls+'"><span class="v">'+(s.full?"—":eur(s.price))+'</span><span class="u">'+(s.full?"COMPLET":"la place"+arrow)+'</span></div>';
     var lt = "";
-    if(!s.full && s.left!==null && s.left<=60) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
+    if(!s.full && s.left!==null && s.left<=15) lt = "Plus que "+s.left+" place"+(s.left>1?"s":"")+" à ce tarif !";
     h += '<div class="left">'+lt+'</div>';
     h += spark(c.id);
-    h += '<div class="buy"><select id="q'+c.id+'">'+[1,2,4,6,10,20,50].map(function(n){return '<option value="'+n+'">'+n+(n>=20?" (groupe)":"")+'</option>';}).join("")+'</select>';
-    h += '<button '+(s.full||anim?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver</button></div></div>';
+    h += '<div class="buy"><button '+(s.full||anim?"disabled":"")+' onclick="buy(\''+c.id+'\')">Réserver un lot de 5 places</button></div></div>';
     card.innerHTML=h; g.appendChild(card);
-    if(keep[c.id]) document.getElementById("q"+c.id).value = keep[c.id];
   });
   renderCart();
 }
@@ -364,7 +362,7 @@ function play(){
 
 function buy(id){
   var c = CONCERTS.filter(function(x){return x.id===id;})[0];
-  var q = parseInt(document.getElementById("q"+id).value,10);
+  var q = 5;
   var bought=0, total=0, first=state(c).price, mn=Infinity, mx=0;
   for(var i=0;i<q;i++){ var s=state(c); if(s.full) break; total+=s.price; bought++; mn=Math.min(mn,s.price); mx=Math.max(mx,s.price); extra[id]=(extra[id]||0)+1; }
   if(!bought) return;
@@ -406,12 +404,12 @@ document.querySelectorAll("nav.tabs button").forEach(function(b){
 });
 
 /* ======================= SIMULATEUR COULISSES ======================= */
-var CAPA = 1200, FIXED = 35000, SOFT = 3000;
+var CAPA = 120, FIXED = 3500, SOFT = 300;
 var SEGS = [
-  {name:"Fans de la première heure", n:250, wtp:75, when:"Dès l'ouverture (4 mois avant)", col:"#ff5a5f"},
-  {name:"Habitués de la salle", n:350, wtp:50, when:"1 à 2 mois avant", col:"#ffb400"},
-  {name:"Étudiants", n:300, wtp:32, when:"2 semaines avant", col:"#3ccf91"},
-  {name:"Indécis de dernière minute", n:400, wtp:22, when:"La dernière semaine", col:"#5b8cff"}
+  {name:"Fans de la première heure", n:25, wtp:75, when:"Dès l'ouverture (4 mois avant)", col:"#ff5a5f"},
+  {name:"Habitués de la salle", n:35, wtp:50, when:"1 à 2 mois avant", col:"#ffb400"},
+  {name:"Étudiants", n:30, wtp:32, when:"2 semaines avant", col:"#3ccf91"},
+  {name:"Indécis de dernière minute", n:40, wtp:22, when:"La dernière semaine", col:"#5b8cff"}
 ];
 function simA(p){
   var left=CAPA, rows=[];
@@ -444,7 +442,7 @@ document.getElementById("runB").onclick = function(){
   var r = simB(); document.getElementById("resB").style.display="block";
   var bars = document.getElementById("barsB"); bars.innerHTML="";
   SEGS.forEach(function(s,i){
-    bars.innerHTML += '<div class="bar"><span>'+s.name+'</span><div class="tr"><span style="width:'+(r.rows[i]/400*100)+'%;background:'+s.col+'"></span></div><span>'+fmt(r.rows[i])+' × '+s.wtp+' €</span></div>';
+    bars.innerHTML += '<div class="bar"><span>'+s.name+'</span><div class="tr"><span style="width:'+(r.rows[i]/40*100)+'%;background:'+s.col+'"></span></div><span>'+fmt(r.rows[i])+' × '+s.wtp+' €</span></div>';
   });
   document.getElementById("bSold").textContent = fmt(r.sold);
   document.getElementById("bEmpty").textContent = fmt(CAPA-r.sold);
