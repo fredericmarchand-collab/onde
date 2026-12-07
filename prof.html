@@ -67,6 +67,8 @@
       <div><label>Prix plancher (€)</label><input id="sFloor" type="number" value="25"></div>
       <div><label>Prix plafond (€)</label><input id="sCeil" type="number" value="89"></div>
       <div><label>Places max. par élève</label><select id="sMax"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div><label>Budgets des élèves</label><select id="sBMode"><option value="balanced" selected>Équilibrés (45 / 65 / 90 €)</option><option value="random">Aléatoires (35 à 95 €)</option><option value="fixed">Identiques pour tous</option></select></div>
+      <div id="sBudgetBox" class="hidden"><label>Budget commun (€ par place)</label><input id="sBudget" type="number" value="60" min="10" max="200"></div>
     </div>
     <p class="muted" style="font-size:13px">Conseil : prévoir une capacité inférieure au nombre total de places demandées (ex. 17 élèves × 2 places = 34 demandes pour 24 places) pour créer de la rareté.</p>
     <div class="row"><button id="create">Créer la salle</button>
@@ -151,7 +153,9 @@ async function createRoom(){
     base: parseInt($("sBase").value, 10) || 45,
     floor: parseInt($("sFloor").value, 10) || 25,
     ceil: parseInt($("sCeil").value, 10) || 89,
-    maxPer: parseInt($("sMax").value, 10) || 2
+    maxPer: parseInt($("sMax").value, 10) || 2,
+    budgetMode: $("sBMode").value,
+    budget: parseInt($("sBudget").value, 10) || 60
   };
   let code = newCode();
   for (let i = 0; i < 5; i++) { const s = await get(ref(db, "rooms/" + code + "/config")); if (!s.exists()) break; code = newCode(); }
@@ -184,7 +188,7 @@ async function enter(code){
 function render(){
   if (!cfg || !state) return;
   const sold = state.sold || 0, full = sold >= cfg.cap, p = full ? null : priceOf(cfg, sold, state.j);
-  $("concert").textContent = cfg.artist + " — salle de " + cfg.cap + " places — " + cfg.maxPer + " place(s) max. par élève";
+  $("concert").textContent = cfg.artist + " — salle de " + cfg.cap + " places — " + cfg.maxPer + " place(s) max. par élève — budgets " + ({balanced:"équilibrés", random:"aléatoires", fixed:"identiques (" + cfg.budget + " €)"}[cfg.budgetMode || "random"]);
   const pe = $("price");
   pe.textContent = full ? "COMPLET" : eur(p);
   pe.className = "price" + (lastPrice !== null && p !== null && p !== lastPrice ? (p > lastPrice ? " up" : " down") : "");
@@ -240,6 +244,7 @@ function renderBilan(){
   $("noBuy").innerHTML = nb.length ? nb.map(r => esc(r.name) + " (budget " + eur(r.budget) + ")").join(" · ") : "Tout le monde a acheté au moins une place.";
 }
 
+$("sBMode").onchange = () => $("sBudgetBox").classList.toggle("hidden", $("sBMode").value !== "fixed");
 $("create").onclick = () => createRoom().catch(e => { $("setupErr").textContent = "Erreur : " + e.message; });
 $("resume").onclick = () => enter($("resumeCode").value.trim().toUpperCase()).catch(e => { $("setupErr").textContent = "Erreur : " + e.message; });
 $("toggle").onclick = () => update(ref(db, "rooms/" + CODE + "/state"), { open: !state.open });
@@ -251,7 +256,8 @@ $("reset").onclick = async () => {
 };
 
 const QS = new URLSearchParams(location.search);
-[["cap","sCap"],["max","sMax"],["base","sBase"],["floor","sFloor"],["ceil","sCeil"],["artist","sArtist"]].forEach(([k,id]) => { if (QS.get(k)) $(id).value = QS.get(k); });
+[["cap","sCap"],["max","sMax"],["budget","sBudget"],["base","sBase"],["floor","sFloor"],["ceil","sCeil"],["artist","sArtist"]].forEach(([k,id]) => { if (QS.get(k)) $(id).value = QS.get(k); });
+if (QS.get("bmode")) { $("sBMode").value = QS.get("bmode"); $("sBMode").onchange(); }
 const qp = QS.get("code");
 let saved = null; try { saved = localStorage.getItem("ondes_prof_code"); } catch(e) {}
 if (qp) enter(qp.toUpperCase());

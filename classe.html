@@ -104,7 +104,13 @@ $("jGo").onclick = async () => {
     if (!existing) {
       PID = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       store(KEY, PID);
-      existing = { name, budget: BUDGETS[Math.floor(Math.random() * BUDGETS.length)], bought: 0, spent: 0 };
+      const C = s.val() || {}; let budget;
+      if (C.budgetMode === "fixed") budget = C.budget || 60;
+      else if (C.budgetMode === "balanced") {
+        const r = await runTransaction(ref(db, "rooms/" + code + "/nPlayers"), n => (n || 0) + 1);
+        budget = [45, 65, 90][((r.snapshot.val() || 1) - 1) % 3];
+      } else budget = BUDGETS[Math.floor(Math.random() * BUDGETS.length)];
+      existing = { name, budget, bought: 0, spent: 0 };
       await set(ref(db, "rooms/" + code + "/players/" + PID), existing);
     }
     start();
