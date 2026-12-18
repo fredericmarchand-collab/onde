@@ -9,3 +9,6 @@ Site pédagogique (Mercatique, Terminale STMG, dossier 5 « Les politiques tarif
 - `classe.html` : page élève, pour un téléphone ou un PC. L'élève entre son prénom et reçoit un budget maximum tiré au hasard. Il achète 1 ou 2 places au prix du moment.
 - Les données sont partagées en temps réel via Firebase Realtime Database (projet `onde-6da86`), configuré dans `classe-core.js`.
 
+
+## Accueil des activités
+`accueil.html` : page d'accueil avec une vignette par activité (billetterie, écran professeur 30 ou 60 places, page élève, déroulé) et un champ pour rejoindre une vente avec le code. Installable comme application (`manifest.webmanifest`, icônes dans `icons/`).

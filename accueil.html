@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONDES — accueil des activités</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/accueil-192.png">
+<link rel="apple-touch-icon" href="icons/accueil-180.png">
+<meta name="theme-color" content="#0f1020">
+<meta name="apple-mobile-web-app-title" content="ONDES">
+<style>
+:root{--bg:#0f1020;--bg2:#17182e;--card:#1e2040;--line:#2e3160;--txt:#f3f2f8;--muted:#a9a8c4;--accent:#ff5a5f;--accent2:#ffb400;--blue:#5b8cff;--ok:#3ccf91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+header{background:linear-gradient(120deg,#1b1c3a,#2a1033);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.head{display:flex;align-items:center;gap:16px;padding:20px 18px}
+.head img{width:60px;height:60px;border-radius:16px}
+h1{margin:0;font-size:30px;letter-spacing:7px}.head small{display:block;color:var(--muted);letter-spacing:1px;font-size:13px;margin-top:2px}
+.ribbon{background:var(--accent2);color:#1a1400;text-align:center;font-size:13px;font-weight:600;padding:6px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:22px 0}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px}
+.tile .tag{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.tile img{width:76px;height:76px;border-radius:18px}
+.tile h2{margin:0;font-size:20px}.tile p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.tile a{text-decoration:none}
+.b{display:block;width:100%;text-align:center;padding:11px 12px;border-radius:12px;font-weight:700;font-size:15px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.b.s{background:transparent;border-color:var(--line);color:var(--txt)}
+.b.g{background:var(--accent2);border-color:var(--accent2);color:#1a1400}
+.t1{border-color:var(--blue)}.t2{border-color:var(--accent)}.t3{border-color:var(--ok)}.t4{border-color:var(--accent2)}
+.join{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.join h2{margin:0 0 4px}.join .m{color:var(--muted);font-size:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{background:#0f1020;color:var(--txt);border:2px solid var(--line);border-radius:12px;padding:10px;width:190px;font-size:22px;letter-spacing:6px;text-align:center;text-transform:uppercase}
+.row .b{width:auto;padding:11px 20px}
+.err{color:var(--accent);font-size:14px;min-height:20px;margin-top:6px}
+.foot{color:var(--muted);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<div class="ribbon">Site pédagogique · Mercatique · Dossier 5 « Les politiques tarifaires » · salle, artistes et prix fictifs</div>
+<header><div class="wrap head"><img src="icons/accueil-192.png" alt=""><div><h1>ONDES</h1><small>ACCUEIL DES ACTIVITÉS · YIELD MANAGEMENT EN DIRECT</small></div></div></header>
+<div class="wrap">
+  <div class="tiles">
+    <div class="tile t1"><div class="tag">SÉANCE 1 · ÉLÈVES</div><img src="icons/billetterie-192.png" alt=""><h2>La billetterie</h2>
+      <p>Le site de la salle de concerts que les élèves explorent avec leur fiche : prix, dates, avis, évolution des tarifs.</p>
+      <a href="index.html"><button class="b g">Ouvrir la billetterie</button></a></div>
+    <div class="tile t2"><div class="tag">SÉANCE 2 · PROFESSEUR</div><img src="icons/prof-192.png" alt=""><h2>Vente en direct</h2>
+      <p>Écran à projeter : crée la salle, affiche le QR code, avance le temps de J-60 à J-1 et montre le bilan.</p>
+      <a href="prof.html?cap=30&max=2"><button class="b g">Vente 1 · 30 places</button></a>
+      <a href="prof.html?cap=60&max=2"><button class="b s">Vente 2 · 60 places</button></a></div>
+    <div class="tile t3"><div class="tag">SÉANCE 2 · ÉLÈVES</div><img src="icons/eleve-192.png" alt=""><h2>Page élève</h2>
+      <p>Prénom, code de la salle, budget tiré au hasard, achat de 1 ou 2 places. Les élèves arrivent par le QR code.</p>
+      <a href="classe.html"><button class="b g">Page élève (test)</button></a></div>
+    <div class="tile t4"><div class="tag">PRÉPARATION</div><img src="icons/deroule-192.png" alt=""><h2>Déroulé professeur</h2>
+      <p>Les deux séances minute par minute, avec les liens préremplis et la liste des notions à institutionnaliser.</p>
+      <a href="deroule.html"><button class="b g">Ouvrir le déroulé</button></a></div>
+  </div>
+  <div class="join"><h2>Un élève a un code ?</h2><div class="m">Saisir les 4 caractères de la salle : la page élève s'ouvre directement sur la bonne vente.</div>
+    <div class="row"><input id="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button class="b" id="go">Rejoindre la vente</button></div><div class="err" id="err"></div></div>
+  <p class="foot">Astuce : sur téléphone « Ajouter à l'écran d'accueil » ; sur ordinateur (Chrome ou Edge), menu ⋮ puis « Installer cette application ».</p>
+</div>
+<script>
+document.getElementById("go").onclick=function(){
+  var c=document.getElementById("code").value.trim().toUpperCase();
+  if(!/^[A-Z2-9]{4}$/.test(c)){document.getElementById("err").textContent="Le code comporte 4 caractères (lettres et chiffres).";return;}
+  location.href="classe.html?code="+c;
+};
+document.getElementById("code").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("go").click();});
+</script>
+</body>
+</html>
